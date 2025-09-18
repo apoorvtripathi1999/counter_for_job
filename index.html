@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', monospace;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        
+        .main-container {
+            background: #2a2a2a;
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #ffffff;
+        }
+        
+        .display-section {
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .counter-display {
+            margin: 20px 0;
+        }
+        
+        .counter-label {
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            color: #cccccc;
+        }
+        
+        .counter-value {
+            font-size: 2.5rem;
+            color: #ffffff;
+            display: block;
+            margin: 10px 0;
+        }
+        
+        .total-value {
+            font-size: 1.5rem;
+        }
+        
+        .controls {
+            margin: 30px 0;
+        }
+        
+        .btn {
+            background: #333333;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1rem;
+            padding: 15px 25px;
+            margin: 0 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #555555;
+            transform: scale(1.05);
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        .goal-section {
+            margin: 30px 0;
+        }
+        
+        .goal-label {
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            color: #cccccc;
+        }
+        
+        .goal-input {
+            background: #333333;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.8rem;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .goal-input:focus {
+            outline: none;
+            border-color: #cccccc;
+        }
+        
+        .goal-message {
+            font-size: 0.8rem;
+            color: #00ff00;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        /* Celebration Animation */
+        .celebrate {
+            animation: celebrate 0.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes celebrate {
+            0% {
+                color: #00ff00;
+                transform: scale(1);
+            }
+            100% {
+                color: #ffff00;
+                transform: scale(1.1);
+            }
+        }
+        
+        .trophy {
+            display: inline-block;
+            margin-left: 10px;
+            font-size: 1.2rem;
+            animation: bounce 0.6s ease-in-out infinite alternate;
+        }
+        
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-5px); }
+        }
+        
+        /* Calendar Styles */
+        .calendar-section {
+            margin: 30px 0;
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            background: #333333;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-nav {
+            background: #555555;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-nav:hover {
+            background: #777777;
+        }
+        
+        .calendar-title {
+            font-size: 0.8rem;
+            color: #ffffff;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-day-header {
+            font-size: 0.6rem;
+            color: #cccccc;
+            padding: 10px 5px;
+            text-align: center;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #666666;
+            border-radius: 5px;
+            font-size: 0.6rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            background: #555555;
+            border-color: #ffffff;
+        }
+        
+        .calendar-day.other-month {
+            color: #666666;
+        }
+        
+        .calendar-day.today {
+            border-color: #00ff00;
+            background: #444444;
+        }
+        
+        .calendar-day.has-applications {
+            background: #444444;
+            border-color: #ffffff;
+        }
+        
+        .calendar-day.has-applications .day-number {
+            color: #ffffff;
+        }
+        
+        .day-number {
+            font-size: 0.7rem;
+            margin-bottom: 2px;
+        }
+        
+        .day-count {
+            font-size: 0.5rem;
+            color: #00ff00;
+        }
+        
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            padding: 15px;
+            background: #333333;
+        }
+        
+        .stat-label {
+            font-size: 0.6rem;
+            color: #cccccc;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            color: #ffffff;
+        }
+        
+        .view-toggle {
+            margin: 20px 0;
+        }
+        
+        .view-btn {
+            background: #555555;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            padding: 10px 15px;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn.active {
+            background: #777777;
+            border-color: #00ff00;
+            color: #00ff00;
+        }
+        
+        .view-btn:hover {
+            background: #666666;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>JOB APPLICATION TRACKER</h1>
+        
+        <div class="display-section">
+            <div class="counter-display">
+                <div class="counter-label">TODAY</div>
+                <span id="daily-count" class="counter-value">0</span>
+            </div>
+            
+            <div class="counter-display">
+                <div class="counter-label">THIS WEEK</div>
+                <span id="weekly-count" class="counter-value">0</span>
+            </div>
+            
+            <div class="counter-display">
+                <div class="counter-label">THIS MONTH</div>
+                <span id="monthly-count" class="counter-value">0</span>
+            </div>
+            
+            <div class="counter-display">
+                <div class="counter-label">TOTAL</div>
+                <span id="total-count" class="counter-value total-value">0</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="increment-btn">+</button>
+            <button class="btn" id="decrement-btn">-</button>
+        </div>
+        
+        <div class="goal-section">
+            <div class="goal-label">DAILY GOAL</div>
+            <input type="number" id="daily-goal-input" class="goal-input" min="0" value="0">
+        </div>
+        
+        <p id="goal-message" class="goal-message">
+            🎉 GOAL ACHIEVED! 🎉<span class="trophy">🏆</span>
+        </p>
+        
+        <div class="view-toggle">
+            <button class="view-btn active" id="calendar-view-btn">CALENDAR</button>
+            <button class="view-btn" id="stats-view-btn">STATS</button>
+        </div>
+        
+        <div id="calendar-section" class="calendar-section">
+            <div class="calendar-header">
+                <button class="calendar-nav" id="prev-month">◀</button>
+                <div class="calendar-title" id="calendar-title">January 2024</div>
+                <button class="calendar-nav" id="next-month">▶</button>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- Calendar will be generated by JavaScript -->
+            </div>
+        </div>
+        
+        <div id="stats-section" class="stats-section" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-label">AVERAGE DAILY</div>
+                <div class="stat-value" id="avg-daily">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">BEST DAY</div>
+                <div class="stat-value" id="best-day">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">STREAK</div>
+                <div class="stat-value" id="current-streak">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">TOTAL DAYS</div>
+                <div class="stat-value" id="total-days">0</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dailyCountEl = document.getElementById('daily-count');
+        const weeklyCountEl = document.getElementById('weekly-count');
+        const monthlyCountEl = document.getElementById('monthly-count');
+        const totalCountEl = document.getElementById('total-count');
+        const incrementBtn = document.getElementById('increment-btn');
+        const decrementBtn = document.getElementById('decrement-btn');
+        const goalInput = document.getElementById('daily-goal-input');
+        const goalMessage = document.getElementById('goal-message');
+        const calendarViewBtn = document.getElementById('calendar-view-btn');
+        const statsViewBtn = document.getElementById('stats-view-btn');
+        const calendarSection = document.getElementById('calendar-section');
+        const statsSection = document.getElementById('stats-section');
+        const calendarTitle = document.getElementById('calendar-title');
+        const calendarGrid = document.getElementById('calendar-grid');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+
+        // State Variables
+        let dailyCount = 0;
+        let totalCount = 0;
+        let dailyGoal = 0;
+        let lastVisitDate = '';
+        let currentViewDate = new Date();
+        let applicationData = {}; // {date: count}
+
+        // Initialize the app
+        function init() {
+            loadFromStorage();
+            checkDailyReset();
+            updateUI();
+            checkGoal();
+            generateCalendar();
+            updateStats();
+        }
+
+        // Load data from localStorage
+        function loadFromStorage() {
+            const savedDaily = localStorage.getItem('dailyCount');
+            const savedTotal = localStorage.getItem('totalCount');
+            const savedGoal = localStorage.getItem('dailyGoal');
+            const savedDate = localStorage.getItem('lastVisitDate');
+            const savedData = localStorage.getItem('applicationData');
+
+            dailyCount = savedDaily ? parseInt(savedDaily) : 0;
+            totalCount = savedTotal ? parseInt(savedTotal) : 0;
+            dailyGoal = savedGoal ? parseInt(savedGoal) : 0;
+            lastVisitDate = savedDate || '';
+            applicationData = savedData ? JSON.parse(savedData) : {};
+
+            if (savedGoal) {
+                goalInput.value = savedGoal;
+            }
+        }
+
+        // Check if it's a new day and reset daily count if needed
+        function checkDailyReset() {
+            const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+            
+            if (lastVisitDate !== today) {
+                // Save previous day's data if it had applications
+                if (lastVisitDate && dailyCount > 0) {
+                    applicationData[lastVisitDate] = dailyCount;
+                }
+                
+                dailyCount = 0;
+                lastVisitDate = today;
+                localStorage.setItem('lastVisitDate', today);
+                localStorage.setItem('dailyCount', dailyCount.toString());
+                saveApplicationData();
+            }
+        }
+
+        // Update the UI with current values
+        function updateUI() {
+            dailyCountEl.textContent = dailyCount;
+            totalCountEl.textContent = totalCount;
+            
+            // Calculate weekly and monthly counts
+            const today = new Date();
+            const weekStart = getWeekStart(today);
+            const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            const weeklyCount = getCountForPeriod(weekStart, today);
+            const monthlyCount = getCountForPeriod(monthStart, today);
+            
+            weeklyCountEl.textContent = weeklyCount;
+            monthlyCountEl.textContent = monthlyCount;
+        }
+
+        // Get week start (Monday)
+        function getWeekStart(date) {
+            const day = date.getDay();
+            const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(date.setDate(diff));
+        }
+
+        // Get count for a period
+        function getCountForPeriod(startDate, endDate) {
+            let count = 0;
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            
+            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                const dateStr = d.toISOString().split('T')[0];
+                if (applicationData[dateStr]) {
+                    count += applicationData[dateStr];
+                }
+            }
+            
+            // Add today's count if it's the current day
+            const today = new Date().toISOString().split('T')[0];
+            if (endDate.toISOString().split('T')[0] === today) {
+                count += dailyCount;
+            }
+            
+            return count;
+        }
+
+        // Save data to localStorage
+        function saveToStorage() {
+            localStorage.setItem('dailyCount', dailyCount.toString());
+            localStorage.setItem('totalCount', totalCount.toString());
+            localStorage.setItem('dailyGoal', dailyGoal.toString());
+        }
+
+        // Save application data
+        function saveApplicationData() {
+            localStorage.setItem('applicationData', JSON.stringify(applicationData));
+        }
+
+        // Check if daily goal is reached
+        function checkGoal() {
+            if (dailyCount > 0 && dailyGoal > 0 && dailyCount >= dailyGoal) {
+                dailyCountEl.classList.add('celebrate');
+                goalMessage.style.display = 'block';
+            } else {
+                dailyCountEl.classList.remove('celebrate');
+                goalMessage.style.display = 'none';
+            }
+        }
+
+        // Generate calendar
+        function generateCalendar() {
+            const year = currentViewDate.getFullYear();
+            const month = currentViewDate.getMonth();
+            
+            calendarTitle.textContent = currentViewDate.toLocaleDateString('en-US', { 
+                month: 'long', 
+                year: 'numeric' 
+            }).toUpperCase();
+            
+            // Clear calendar
+            calendarGrid.innerHTML = '';
+            
+            // Add day headers
+            const dayHeaders = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            dayHeaders.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'calendar-day-header';
+                header.textContent = day;
+                calendarGrid.appendChild(header);
+            });
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startDay = firstDay.getDay();
+            
+            // Add empty cells for days before month starts
+            for (let i = 0; i < startDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day other-month';
+                calendarGrid.appendChild(emptyDay);
+            }
+            
+            // Add days of month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const today = new Date().toISOString().split('T')[0];
+                
+                if (dateStr === today) {
+                    dayElement.classList.add('today');
+                }
+                
+                if (applicationData[dateStr] && applicationData[dateStr] > 0) {
+                    dayElement.classList.add('has-applications');
+                }
+                
+                dayElement.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    ${applicationData[dateStr] ? `<div class="day-count">${applicationData[dateStr]}</div>` : ''}
+                `;
+                
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const today = new Date();
+            const allDates = Object.keys(applicationData);
+            const totalDays = allDates.length;
+            
+            let totalApplications = 0;
+            let bestDay = 0;
+            let currentStreak = 0;
+            
+            // Calculate stats
+            allDates.forEach(date => {
+                const count = applicationData[date];
+                totalApplications += count;
+                bestDay = Math.max(bestDay, count);
+            });
+            
+            // Calculate current streak
+            const sortedDates = allDates.sort().reverse();
+            for (let i = 0; i < sortedDates.length; i++) {
+                const date = new Date(sortedDates[i]);
+                const nextDate = i < sortedDates.length - 1 ? new Date(sortedDates[i + 1]) : null;
+                
+                if (applicationData[sortedDates[i]] > 0) {
+                    currentStreak++;
+                } else {
+                    break;
+                }
+                
+                if (nextDate && (date.getTime() - nextDate.getTime()) > 86400000) {
+                    break;
+                }
+            }
+            
+            const avgDaily = totalDays > 0 ? Math.round(totalApplications / totalDays) : 0;
+            
+            document.getElementById('avg-daily').textContent = avgDaily;
+            document.getElementById('best-day').textContent = bestDay;
+            document.getElementById('current-streak').textContent = currentStreak;
+            document.getElementById('total-days').textContent = totalDays;
+        }
+
+        // Event Listeners
+        incrementBtn.addEventListener('click', () => {
+            dailyCount++;
+            totalCount++;
+            saveToStorage();
+            updateUI();
+            checkGoal();
+        });
+
+        decrementBtn.addEventListener('click', () => {
+            if (dailyCount > 0) {
+                dailyCount--;
+                totalCount--;
+                saveToStorage();
+                updateUI();
+                checkGoal();
+            }
+        });
+
+        goalInput.addEventListener('input', (e) => {
+            dailyGoal = parseInt(e.target.value) || 0;
+            saveToStorage();
+            checkGoal();
+        });
+
+        // View toggle
+        calendarViewBtn.addEventListener('click', () => {
+            calendarViewBtn.classList.add('active');
+            statsViewBtn.classList.remove('active');
+            calendarSection.style.display = 'block';
+            statsSection.style.display = 'none';
+        });
+
+        statsViewBtn.addEventListener('click', () => {
+            statsViewBtn.classList.add('active');
+            calendarViewBtn.classList.remove('active');
+            calendarSection.style.display = 'none';
+            statsSection.style.display = 'grid';
+            updateStats();
+        });
+
+        // Calendar navigation
+        prevMonthBtn.addEventListener('click', () => {
+            currentViewDate.setMonth(currentViewDate.getMonth() - 1);
+            generateCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            currentViewDate.setMonth(currentViewDate.getMonth() + 1);
+            generateCalendar();
+        });
+
+        // Initialize the app when the page loads
+        init();
+    </script>
+</body>
+</html>
